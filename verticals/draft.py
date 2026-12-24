@@ -25,6 +25,8 @@ def generate_draft(
     niche: str = "general",
     platform: str = "shorts",
     provider: str | None = None,
+    research_provider: str | None = None,
+    source_urls: list[str] | None = None,
 ) -> dict:
     """Research topic + generate niche-aware draft via LLM.
 
@@ -34,6 +36,8 @@ def generate_draft(
         niche: Niche profile name (loads from niches/<n>.yaml).
         platform: Target platform (shorts, reels, tiktok).
         provider: LLM provider (claude, gemini, openai, ollama).
+        research_provider: Research provider (duckduckgo, firecrawl).
+        source_urls: Optional source URLs to scrape during research.
     """
     # Load niche intelligence
     profile = load_niche(niche)
@@ -41,7 +45,14 @@ def generate_draft(
     visual_context = get_visual_context(profile)
 
     # Research
-    research = research_topic(news)
+    if research_provider is None and not source_urls:
+        research = research_topic(news)
+    else:
+        research = research_topic(
+            news,
+            provider=research_provider,
+            source_urls=source_urls,
+        )
 
     # Platform config
     platform_key = platform if platform != "all" else "shorts"

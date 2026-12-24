@@ -38,6 +38,8 @@ def cmd_draft(args):
     niche = getattr(args, "niche", "general") or "general"
     platform = getattr(args, "platform", "shorts") or "shorts"
     provider = getattr(args, "provider", None)
+    research_provider = getattr(args, "research", None)
+    source_urls = getattr(args, "source_url", None)
 
     print(f"\n  Drafting: {args.news} [niche: {niche}, platform: {platform}]\n")
     draft = generate_draft(
@@ -46,6 +48,8 @@ def cmd_draft(args):
         niche=niche,
         platform=platform,
         provider=provider,
+        research_provider=research_provider,
+        source_urls=source_urls,
     )
     draft["job_id"] = job_id
 
@@ -379,6 +383,8 @@ def main():
     p_draft.add_argument("--niche", default="general", help=niche_help)
     p_draft.add_argument("--platform", default="shorts", choices=["shorts", "reels", "tiktok", "all"])
     p_draft.add_argument("--provider", default=None, help="LLM: claude, gemini, openai, ollama")
+    p_draft.add_argument("--research", default=None, help="Research: duckduckgo, firecrawl (default: auto)")
+    p_draft.add_argument("--source-url", action="append", default=None, help="Source URL to scrape with Firecrawl (repeatable)")
     p_draft.add_argument("--discover", action="store_true", help="Use topic engine")
     p_draft.add_argument("--auto-pick", action="store_true", help="Let LLM pick the best topic")
     p_draft.add_argument("--dry-run", action="store_true", help="Draft only")
@@ -403,6 +409,8 @@ def main():
     p_run.add_argument("--niche", default="general", help=niche_help)
     p_run.add_argument("--platform", default="shorts", choices=["shorts", "reels", "tiktok", "all"])
     p_run.add_argument("--provider", default=None, help="LLM: claude, gemini, openai, ollama")
+    p_run.add_argument("--research", default=None, help="Research: duckduckgo, firecrawl (default: auto)")
+    p_run.add_argument("--source-url", action="append", default=None, help="Source URL to scrape with Firecrawl (repeatable)")
     p_run.add_argument("--voice", default=None, help="TTS: edge, elevenlabs, 60db, say")
     p_run.add_argument("--lang", default="en", choices=["en", "hi", "es", "pt", "de", "fr", "ja", "ko"])
     p_run.add_argument("--dry-run", action="store_true")
