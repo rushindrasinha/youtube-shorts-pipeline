@@ -30,7 +30,7 @@ v3.1.0 brings community-contributed providers and reliability fixes: MiniMax (LL
 
 Implemented today:
 
-- research with DuckDuckGo plus optional source scraping
+- research with DuckDuckGo (default) or Firecrawl (search and source URL scraping)
 - script and metadata generation through Claude, Gemini, GPT, Ollama, MiniMax, LiteLLM, or Claude CLI
 - b roll and thumbnail image generation through Gemini Imagen, with fallback frames
 - voiceover through Edge TTS, ElevenLabs, MiniMax, 60db, or macOS `say`
@@ -184,6 +184,8 @@ python -m verticals topics --niche tech --limit 20
 ```
 --niche NAME         Niche profile (default: general)
 --provider NAME      LLM provider: claude, gemini, openai, ollama, minimax (default: claude)
+--research NAME      Research provider: duckduckgo, firecrawl (default: auto)
+--source-url URL     Optional source URL to scrape with Firecrawl (repeatable)
 --voice NAME         TTS provider: edge, elevenlabs, minimax, 60db, say (default: edge)
 --platform NAME      Draft target: shorts, reels, tiktok, all (default: shorts)
 --lang CODE          Language: en, hi, es, pt, de, fr, ja, ko (default: en)
@@ -230,6 +232,13 @@ The `claude` provider works with any one of these, checked in order:
 | **Gemini Imagen** | Free tier available | `GEMINI_API_KEY` | Default image provider. |
 | **Fallback frames** | Free | None | Solid-color fallback frames if image generation fails. |
 
+### Research
+
+| Provider | Cost | Setup | Notes |
+|----------|------|-------|-------|
+| **DuckDuckGo** | Free | None | Default. Keyword snippet search, no API key needed. |
+| **[Firecrawl](https://www.firecrawl.dev)** | Pay-as-you-go (free tier available) | `FIRECRAWL_API_KEY` | Optional web and news search plus source URL scraping into clean Markdown via `/v2/search` and `/v2/scrape`. Pairs with [Firecrawl Alexandria](https://alexandria.firecrawl.dev/categories/news) news and [entertainment](https://alexandria.firecrawl.dev/categories/entertainment) data providers. |
+
 ### Upload
 
 | Platform | Status | Auth |
@@ -265,6 +274,7 @@ All keys stored in `~/.verticals/config.json` with 0600 permissions:
 | `ELEVENLABS_API_KEY` | If using ElevenLabs | Premium voiceover |
 | `MINIMAX_API_KEY` | If using MiniMax | Script generation + voiceover |
 | `SIXTYDB_API_KEY` | If using 60db | Voiceover |
+| `FIRECRAWL_API_KEY` | If using Firecrawl research | Web/news search + source URL scraping |
 
 Environment variables override config file values.
 
@@ -348,7 +358,7 @@ verticals/
 │   ├── config.py              # Keys, paths, setup wizard
 │   ├── niche.py               # Niche profile loader
 │   ├── llm.py                 # Claude / Gemini / GPT / Ollama
-│   ├── research.py            # DuckDuckGo research gate
+│   ├── research.py            # DuckDuckGo / Firecrawl research gate
 │   ├── draft.py               # Script generation with niche intelligence
 │   ├── broll.py               # Gemini image generation + Ken Burns
 │   ├── tts.py                 # ElevenLabs / Edge / say

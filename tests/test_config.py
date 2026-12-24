@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from unittest.mock import patch
 
-from verticals.config import _get_key, extract_keywords, load_config
+from verticals.config import _get_key, extract_keywords, get_firecrawl_key, load_config
 
 
 class TestGetKey:
@@ -25,6 +25,17 @@ class TestGetKey:
         with patch.dict(os.environ, {}, clear=True):
             result = _get_key("MY_KEY")
             assert result == "from_config"
+
+    def test_get_firecrawl_key_from_env(self):
+        with patch.dict(os.environ, {"FIRECRAWL_API_KEY": "fc-test-123"}, clear=True):
+            assert get_firecrawl_key() == "fc-test-123"
+
+    @patch("verticals.config.CONFIG_FILE")
+    def test_get_firecrawl_key_from_config(self, mock_path):
+        mock_path.exists.return_value = True
+        mock_path.read_text.return_value = json.dumps({"FIRECRAWL_API_KEY": "fc-cfg-456"})
+        with patch.dict(os.environ, {}, clear=True):
+            assert get_firecrawl_key() == "fc-cfg-456"
 
 
 class TestExtractKeywords:
